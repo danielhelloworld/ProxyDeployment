@@ -110,6 +110,9 @@ jobs:
           cp x-ui.service.arch x-ui/
           cp x-ui.service.rhel x-ui/
           cp x-ui.sh x-ui/
+          mkdir -p x-ui/scripts x-ui/deploy
+          cp scripts/bootstrap.sh x-ui/scripts/
+          cp deploy/fleet-example.yaml x-ui/deploy/
           mv x-ui/xui-release x-ui/x-ui
           mkdir x-ui/bin
           cd x-ui/bin
@@ -195,7 +198,7 @@ jobs:
           file: x-ui-linux-${{ matrix.platform }}.tar.gz*
           file_glob: true
           overwrite: true
-          prerelease: true
+          prerelease: false
 
   # =================================
   #  Windows Build
@@ -336,7 +339,56 @@ jobs:
           file: x-ui-windows-amd64.zip*
           file_glob: true
           overwrite: true
-          prerelease: true
+          prerelease: false
+
+  # =================================
+  #  deployctl CLI Cross-Platform Build
+  # =================================
+  build-deployctl:
+    name: Build deployctl CLI
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Build deployctl binaries
+        run: |
+          mkdir -p dist-deployctl
+          for target in "linux amd64" "linux arm64" "darwin amd64" "darwin arm64" "windows amd64"; do
+            set -- $target
+            os=$1
+            arch=$2
+            ext=""
+            [ "$os" = "windows" ] && ext=".exe"
+            out="dist-deployctl/deployctl-${os}-${arch}${ext}"
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "-s -w" -o "$out" ./cmd/deployctl
+          done
+          (cd dist-deployctl && sha256sum deployctl-* > deployctl-checksums.sha256)
+
+      - name: Upload deployctl artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: deployctl-binaries
+          path: dist-deployctl/
+
+      - name: Upload deployctl to GH release
+        uses: svenstaro/upload-release-action@v2
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ github.ref_name }}
+          file: dist-deployctl/*
+          file_glob: true
+          overwrite: true
+          prerelease: false
 
   # =================================
   #  Rolling dev channel (per-commit)
@@ -348,7 +400,7 @@ jobs:
   # channel is unaffected.
   publish-dev:
     name: Publish rolling dev release
-    needs: [build, build-windows]
+    needs: [build, build-windows, build-deployctl]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -402,4 +454,4 @@ jobs:
               --target "${COMMIT}" --title "Dev build ${short}" --notes "${notes}"
           fi
 
-          retry gh release upload dev-latest dev-artifacts/*.tar.gz dev-artifacts/*.zip dev-artifacts/*.sha256 --clobber
+          retry gh release upload dev-latest dev-artifacts/x-ui-*.tar.gz dev-artifacts/x-ui-*.zip dev-artifacts/x-ui-*.sha256 dev-artifacts/deployctl-* --clobber

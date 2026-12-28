@@ -26,6 +26,118 @@
       }
     },
     "schemas": {
+      "AgentEnrollRequest": {
+        "description": "AgentEnrollRequest is sent by a remote VPS agent during automated pairing with the master panel.",
+        "properties": {
+          "address": {
+            "example": "203.0.113.10",
+            "type": "string"
+          },
+          "apiToken": {
+            "type": "string"
+          },
+          "basePath": {
+            "example": "/",
+            "type": "string"
+          },
+          "isp": {
+            "example": "IIJ",
+            "type": "string"
+          },
+          "lineType": {
+            "example": "low-latency",
+            "type": "string"
+          },
+          "name": {
+            "example": "jp-tokyo-01",
+            "type": "string"
+          },
+          "port": {
+            "example": 2053,
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "publicIpv4": {
+            "example": "203.0.113.10",
+            "type": "string"
+          },
+          "publicIpv6": {
+            "type": "string"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "regionName": {
+            "example": "Japan",
+            "type": "string"
+          },
+          "scheme": {
+            "example": "https",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "token": {
+            "example": "xui_join_...",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "apiToken",
+          "basePath",
+          "isp",
+          "lineType",
+          "name",
+          "port",
+          "publicIpv4",
+          "publicIpv6",
+          "regionCode",
+          "regionName",
+          "scheme",
+          "tags",
+          "token"
+        ],
+        "type": "object"
+      },
+      "AgentEnrollResponse": {
+        "description": "AgentEnrollResponse returns the registered node id and master mTLS CA PEM for the agent to trust.",
+        "properties": {
+          "masterMtlsCaCert": {
+            "type": "string"
+          },
+          "message": {
+            "example": "Node enrolled and ready for unified remote dispatch",
+            "type": "string"
+          },
+          "nodeId": {
+            "example": 2,
+            "type": "integer"
+          },
+          "nodeName": {
+            "example": "jp-tokyo-01",
+            "type": "string"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          }
+        },
+        "required": [
+          "masterMtlsCaCert",
+          "message",
+          "nodeId",
+          "nodeName",
+          "regionCode"
+        ],
+        "type": "object"
+      },
       "AllSetting": {
         "properties": {
           "datepicker": {
@@ -2092,6 +2204,77 @@
         ],
         "type": "object"
       },
+      "BootstrapTokenCreateRequest": {
+        "description": "BootstrapTokenCreateRequest mints a short-lived token used by bootstrap.sh to enroll a remote VPS agent.",
+        "properties": {
+          "masterUrl": {
+            "example": "https://master.example.com:2053",
+            "type": "string"
+          },
+          "maxUses": {
+            "example": 1,
+            "type": "integer"
+          },
+          "name": {
+            "example": "jp-tokyo-node",
+            "type": "string"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "regionName": {
+            "example": "Japan",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ttlMinutes": {
+            "example": 60,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "masterUrl",
+          "maxUses",
+          "name",
+          "regionCode",
+          "regionName",
+          "tags",
+          "ttlMinutes"
+        ],
+        "type": "object"
+      },
+      "BootstrapTokenCreateResponse": {
+        "description": "BootstrapTokenCreateResponse returns the created token metadata, one-time secret, and copyable install command.",
+        "properties": {
+          "installCommand": {
+            "example": "bash <(curl -fsSL ...) --mode agent ...",
+            "type": "string"
+          },
+          "plaintextToken": {
+            "example": "xui_join_...",
+            "type": "string"
+          },
+          "token": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeployBootstrapToken"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "installCommand",
+          "plaintextToken"
+        ],
+        "type": "object"
+      },
       "BulkAdjustReport": {
         "properties": {
           "email": {
@@ -2416,6 +2599,51 @@
         },
         "required": [
           "changed"
+        ],
+        "type": "object"
+      },
+      "BundleImportReport": {
+        "description": "BundleImportReport summarizes imported/updated records from a PortableBundle.",
+        "properties": {
+          "blueprints": {
+            "example": 3,
+            "type": "integer"
+          },
+          "exportProfiles": {
+            "example": 2,
+            "type": "integer"
+          },
+          "nodeMetas": {
+            "example": 2,
+            "type": "integer"
+          },
+          "subProfiles": {
+            "example": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blueprints",
+          "exportProfiles",
+          "nodeMetas",
+          "subProfiles"
+        ],
+        "type": "object"
+      },
+      "BundleImportRequest": {
+        "description": "BundleImportRequest imports a previously exported PortableBundle.",
+        "properties": {
+          "bundle": {
+            "$ref": "#/components/schemas/PortableBundle"
+          },
+          "overwrite": {
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bundle",
+          "overwrite"
         ],
         "type": "object"
       },
@@ -3506,6 +3734,395 @@
         ],
         "type": "object"
       },
+      "DeployBlueprint": {
+        "description": "DeployBlueprint stores reusable protocol deployment templates for single or multi-region dispatch.",
+        "properties": {
+          "configJson": {
+            "example": "{\"port\":443}",
+            "type": "string"
+          },
+          "description": {
+            "example": "Zero-domain REALITY Vision preset for low-latency APAC nodes",
+            "type": "string"
+          },
+          "exportProfileId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "name": {
+            "example": "APAC VLESS REALITY",
+            "type": "string"
+          },
+          "protocol": {
+            "example": "vless-reality",
+            "type": "string"
+          },
+          "regionCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "example": 1765350000,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "configJson",
+          "description",
+          "exportProfileId",
+          "id",
+          "name",
+          "protocol",
+          "regionCodes",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "DeployBootstrapToken": {
+        "description": "DeployBootstrapToken authorizes one or more remote agent nodes to self-enroll via mTLS.",
+        "properties": {
+          "createdAt": {
+            "example": 1765350000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "example": 1765360000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "maxUses": {
+            "example": 1,
+            "type": "integer"
+          },
+          "name": {
+            "example": "jp-tokyo-batch",
+            "type": "string"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "regionName": {
+            "example": "Japan",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "usedCount": {
+            "example": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "enabled",
+          "expiresAt",
+          "id",
+          "maxUses",
+          "name",
+          "regionCode",
+          "regionName",
+          "tags",
+          "usedCount"
+        ],
+        "type": "object"
+      },
+      "DeployExportProfile": {
+        "description": "DeployExportProfile stores reusable share-link parameter override presets.",
+        "properties": {
+          "allowInsecure": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "extraParams": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "isDefault": {
+            "example": false,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "CF Preferred IP",
+            "type": "string"
+          },
+          "overrideAddress": {
+            "example": "104.16.132.229",
+            "type": "string"
+          },
+          "overrideAlpn": {
+            "example": "h2,http/1.1",
+            "type": "string"
+          },
+          "overrideFingerprint": {
+            "example": "chrome",
+            "type": "string"
+          },
+          "overrideFlow": {
+            "example": "xtls-rprx-vision",
+            "type": "string"
+          },
+          "overrideHost": {
+            "example": "node.example.com",
+            "type": "string"
+          },
+          "overridePath": {
+            "example": "/ws",
+            "type": "string"
+          },
+          "overridePort": {
+            "example": 443,
+            "type": "integer"
+          },
+          "overrideSni": {
+            "example": "node.example.com",
+            "type": "string"
+          },
+          "remarkTemplate": {
+            "example": "{{flag}} {{region}} | {{protocol}} | {{remark}}",
+            "type": "string"
+          },
+          "scope": {
+            "example": "global",
+            "type": "string"
+          },
+          "targetId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "example": 1765350000,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "extraParams",
+          "id",
+          "isDefault",
+          "name",
+          "overrideAddress",
+          "overrideAlpn",
+          "overrideFingerprint",
+          "overrideFlow",
+          "overrideHost",
+          "overridePath",
+          "overridePort",
+          "overrideSni",
+          "remarkTemplate",
+          "scope",
+          "targetId",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "DeployNodeMeta": {
+        "description": "DeployNodeMeta stores region, network, and tagging metadata per node (NodeId 0 = local panel).",
+        "properties": {
+          "countryFlag": {
+            "example": "🇯🇵",
+            "type": "string"
+          },
+          "defaultDomain": {
+            "example": "jp01.example.com",
+            "type": "string"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "isp": {
+            "example": "IIJ",
+            "type": "string"
+          },
+          "lineType": {
+            "example": "direct",
+            "type": "string"
+          },
+          "nodeId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "publicIpv4": {
+            "example": "203.0.113.10",
+            "type": "string"
+          },
+          "publicIpv6": {
+            "type": "string"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "regionName": {
+            "example": "Japan",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "example": 1765350000,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "countryFlag",
+          "defaultDomain",
+          "id",
+          "isp",
+          "lineType",
+          "nodeId",
+          "publicIpv4",
+          "publicIpv6",
+          "regionCode",
+          "regionName",
+          "tags",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "DeploySubProfile": {
+        "description": "DeploySubProfile defines a multi-client node-group subscription template.",
+        "properties": {
+          "clientEmail": {
+            "type": "string"
+          },
+          "customRules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "defaultTarget": {
+            "example": "mihomo",
+            "type": "string"
+          },
+          "enableAutoTest": {
+            "example": true,
+            "type": "boolean"
+          },
+          "enableFallback": {
+            "example": true,
+            "type": "boolean"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "exportProfileId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "groupByProtocol": {
+            "example": false,
+            "type": "boolean"
+          },
+          "groupByRegion": {
+            "example": true,
+            "type": "boolean"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "includeNodeIds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "includeProtocols": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "includeRegions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "example": "Global Multi-Region",
+            "type": "string"
+          },
+          "routingMode": {
+            "example": "bypass_cn",
+            "type": "string"
+          },
+          "shareToken": {
+            "example": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "type": "string"
+          },
+          "testInterval": {
+            "example": 300,
+            "type": "integer"
+          },
+          "testUrl": {
+            "example": "https://www.gstatic.com/generate_204",
+            "type": "string"
+          },
+          "updatedAt": {
+            "example": 1765350000,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clientEmail",
+          "customRules",
+          "defaultTarget",
+          "enableAutoTest",
+          "enableFallback",
+          "enabled",
+          "exportProfileId",
+          "groupByProtocol",
+          "groupByRegion",
+          "id",
+          "includeNodeIds",
+          "includeProtocols",
+          "includeRegions",
+          "name",
+          "routingMode",
+          "shareToken",
+          "testInterval",
+          "testUrl",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "DetachCandidate": {
         "properties": {
           "comment": {
@@ -3624,6 +4241,114 @@
         ],
         "type": "object"
       },
+      "DomainCheckResult": {
+        "description": "DomainCheckResult reports whether a manually configured domain resolves to this server for HTTP-01 TLS.",
+        "properties": {
+          "domain": {
+            "example": "jp01.example.com",
+            "type": "string"
+          },
+          "matchesServerIp": {
+            "example": true,
+            "type": "boolean"
+          },
+          "message": {
+            "example": "DNS A/AAAA record matches server public IP",
+            "type": "string"
+          },
+          "readyForHttp01": {
+            "example": true,
+            "type": "boolean"
+          },
+          "resolvedIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "domain",
+          "matchesServerIp",
+          "message",
+          "readyForHttp01",
+          "resolvedIps"
+        ],
+        "type": "object"
+      },
+      "EnvironmentProbe": {
+        "description": "EnvironmentProbe captures host network, port, cert, and region readiness for the deployment wizard.",
+        "properties": {
+          "deployMode": {
+            "example": "local",
+            "type": "string"
+          },
+          "domainCheck": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DomainCheckResult"
+              }
+            ],
+            "nullable": true
+          },
+          "hasWebCert": {
+            "example": false,
+            "type": "boolean"
+          },
+          "listeningPorts": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "nodeMeta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeployNodeMeta"
+              }
+            ],
+            "nullable": true
+          },
+          "publicIpv4": {
+            "example": "203.0.113.10",
+            "type": "string"
+          },
+          "publicIpv6": {
+            "type": "string"
+          },
+          "realityScan": {
+            "items": {
+              "$ref": "#/components/schemas/RealityScanResult"
+            },
+            "type": "array"
+          },
+          "suggestedPort": {
+            "example": 24443,
+            "type": "integer"
+          },
+          "suggestedRegion": {
+            "$ref": "#/components/schemas/RegionPreset"
+          },
+          "webCertFile": {
+            "type": "string"
+          },
+          "webKeyFile": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deployMode",
+          "hasWebCert",
+          "listeningPorts",
+          "publicIpv4",
+          "publicIpv6",
+          "suggestedPort",
+          "suggestedRegion",
+          "webCertFile",
+          "webKeyFile"
+        ],
+        "type": "object"
+      },
       "ExternalLinkInput": {
         "description": "ExternalLinkInput is one row from the client form's Links tab.",
         "properties": {
@@ -3670,6 +4395,130 @@
         },
         "required": [
           "masterId"
+        ],
+        "type": "object"
+      },
+      "FleetDispatchNodeResult": {
+        "description": "FleetDispatchNodeResult reports the outcome of dispatching a blueprint to one node.",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "inboundId": {
+            "example": 5,
+            "type": "integer"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nodeId": {
+            "example": 2,
+            "type": "integer"
+          },
+          "nodeName": {
+            "example": "jp-tokyo-01",
+            "type": "string"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "status": {
+            "example": "applied",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "inboundId",
+          "links",
+          "nodeId",
+          "nodeName",
+          "regionCode",
+          "status"
+        ],
+        "type": "object"
+      },
+      "FleetDispatchRequest": {
+        "description": "FleetDispatchRequest pushes a protocol blueprint across multiple selected or region-matched nodes.",
+        "properties": {
+          "blueprintId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "dryRun": {
+            "example": false,
+            "type": "boolean"
+          },
+          "includeLocal": {
+            "example": false,
+            "type": "boolean"
+          },
+          "nodeIds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "regionCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "wizardOverride": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WizardDeployRequest"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "blueprintId",
+          "dryRun",
+          "includeLocal",
+          "nodeIds",
+          "regionCodes"
+        ],
+        "type": "object"
+      },
+      "FleetDispatchResponse": {
+        "description": "FleetDispatchResponse aggregates batch deployment outcomes across all targeted VPS regions.",
+        "properties": {
+          "dryRun": {
+            "example": false,
+            "type": "boolean"
+          },
+          "failed": {
+            "example": 0,
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/FleetDispatchNodeResult"
+            },
+            "type": "array"
+          },
+          "succeeded": {
+            "example": 2,
+            "type": "integer"
+          },
+          "total": {
+            "example": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dryRun",
+          "failed",
+          "results",
+          "succeeded",
+          "total"
         ],
         "type": "object"
       },
@@ -5109,6 +5958,112 @@
         ],
         "type": "object"
       },
+      "LinkExportItem": {
+        "description": "LinkExportItem pairs one generated raw protocol link with its customized variant.",
+        "properties": {
+          "customLink": {
+            "example": "vless://...",
+            "type": "string"
+          },
+          "email": {
+            "example": "user1",
+            "type": "string"
+          },
+          "inboundId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "nodeId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "protocol": {
+            "example": "vless",
+            "type": "string"
+          },
+          "rawLink": {
+            "example": "vless://...",
+            "type": "string"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "remark": {
+            "example": "🇯🇵 JP | VLESS | node1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customLink",
+          "email",
+          "inboundId",
+          "nodeId",
+          "protocol",
+          "rawLink",
+          "regionCode",
+          "remark"
+        ],
+        "type": "object"
+      },
+      "LinkExportRequest": {
+        "description": "LinkExportRequest specifies which inbounds/clients to export and which overrides to apply.",
+        "properties": {
+          "clientEmail": {
+            "type": "string"
+          },
+          "exportProfileId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "host": {
+            "type": "string"
+          },
+          "inboundId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "inlineProfile": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeployExportProfile"
+              }
+            ],
+            "nullable": true
+          },
+          "nodeId": {
+            "example": 0,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clientEmail",
+          "exportProfileId",
+          "host",
+          "inboundId"
+        ],
+        "type": "object"
+      },
+      "LinkExportResponse": {
+        "description": "LinkExportResponse returns per-node customized links plus a newline-joined bundle.",
+        "properties": {
+          "combinedText": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LinkExportItem"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "combinedText",
+          "items"
+        ],
+        "type": "object"
+      },
       "LogEntry": {
         "properties": {
           "DateTime": {
@@ -6470,6 +7425,93 @@
         ],
         "type": "object"
       },
+      "PortableBundle": {
+        "description": "PortableBundle packages all deploy presets, region metadata, blueprints, and sub templates for migration.",
+        "properties": {
+          "blueprints": {
+            "items": {
+              "$ref": "#/components/schemas/DeployBlueprint"
+            },
+            "type": "array"
+          },
+          "deployMode": {
+            "example": "local",
+            "type": "string"
+          },
+          "exportProfiles": {
+            "items": {
+              "$ref": "#/components/schemas/DeployExportProfile"
+            },
+            "type": "array"
+          },
+          "exportedAt": {
+            "example": 1765350000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "nodeMetas": {
+            "items": {
+              "$ref": "#/components/schemas/DeployNodeMeta"
+            },
+            "type": "array"
+          },
+          "subProfiles": {
+            "items": {
+              "$ref": "#/components/schemas/DeploySubProfile"
+            },
+            "type": "array"
+          },
+          "version": {
+            "example": "1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blueprints",
+          "deployMode",
+          "exportProfiles",
+          "exportedAt",
+          "nodeMetas",
+          "subProfiles",
+          "version"
+        ],
+        "type": "object"
+      },
+      "ProbeRequest": {
+        "description": "ProbeRequest controls optional DNS and REALITY scans during environment preflight.",
+        "properties": {
+          "domain": {
+            "example": "jp01.example.com",
+            "type": "string"
+          },
+          "preferredPort": {
+            "example": 443,
+            "type": "integer"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "scanReality": {
+            "example": false,
+            "type": "boolean"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "domain",
+          "preferredPort",
+          "regionCode",
+          "scanReality",
+          "targets"
+        ],
+        "type": "object"
+      },
       "ProbeResultUI": {
         "properties": {
           "cpuPct": {
@@ -6802,6 +7844,58 @@
           "serverNames",
           "spares",
           "target"
+        ],
+        "type": "object"
+      },
+      "RegionPreset": {
+        "description": "RegionPreset describes recommended protocols and camouflage targets for a VPS region.",
+        "properties": {
+          "code": {
+            "example": "JP",
+            "type": "string"
+          },
+          "defaultRemarkPrefix": {
+            "example": "🇯🇵 JP",
+            "type": "string"
+          },
+          "description": {
+            "example": "Low-latency APAC edge; ideal for VLESS REALITY and XHTTP",
+            "type": "string"
+          },
+          "flag": {
+            "example": "🇯🇵",
+            "type": "string"
+          },
+          "lineProfile": {
+            "example": "low-latency",
+            "type": "string"
+          },
+          "name": {
+            "example": "Japan",
+            "type": "string"
+          },
+          "realityTargets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "recommendedProtocols": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "defaultRemarkPrefix",
+          "description",
+          "flag",
+          "lineProfile",
+          "name",
+          "realityTargets",
+          "recommendedProtocols"
         ],
         "type": "object"
       },
@@ -7375,6 +8469,85 @@
         ],
         "type": "object"
       },
+      "SubRenderRequest": {
+        "description": "SubRenderRequest renders a multi-client node-group subscription config from a saved or inline profile.",
+        "properties": {
+          "exportProfileId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "host": {
+            "type": "string"
+          },
+          "inlineProfile": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeploySubProfile"
+              }
+            ],
+            "nullable": true
+          },
+          "profileId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "target": {
+            "example": "mihomo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exportProfileId",
+          "host",
+          "profileId",
+          "target"
+        ],
+        "type": "object"
+      },
+      "SubRenderResult": {
+        "description": "SubRenderResult holds the compiled client subscription file and group summary.",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "contentType": {
+            "example": "text/yaml; charset=utf-8",
+            "type": "string"
+          },
+          "filename": {
+            "example": "3x-ui-mihomo.yaml",
+            "type": "string"
+          },
+          "groupCount": {
+            "example": 5,
+            "type": "integer"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nodeCount": {
+            "example": 4,
+            "type": "integer"
+          },
+          "target": {
+            "example": "mihomo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "contentType",
+          "filename",
+          "groupCount",
+          "groups",
+          "nodeCount",
+          "target"
+        ],
+        "type": "object"
+      },
       "TgBotCapabilities": {
         "description": "TgBotCapabilities is the browser-safe shape of the bot's own capabilities.",
         "properties": {
@@ -7569,6 +8742,278 @@
         ],
         "type": "object"
       },
+      "WizardDeployRequest": {
+        "description": "WizardDeployRequest defines inputs collected by the guided protocol deployment wizard.",
+        "properties": {
+          "certFile": {
+            "type": "string"
+          },
+          "clientEmail": {
+            "example": "jp-user-01",
+            "type": "string"
+          },
+          "clientExpiryDays": {
+            "example": 0,
+            "type": "integer"
+          },
+          "clientLimitIp": {
+            "example": 0,
+            "type": "integer"
+          },
+          "clientTotalGB": {
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "exportProfileId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "grpcServiceName": {
+            "example": "grpc",
+            "type": "string"
+          },
+          "hysteriaDownMbps": {
+            "example": 200,
+            "type": "integer"
+          },
+          "hysteriaObfsPassword": {
+            "type": "string"
+          },
+          "hysteriaUpMbps": {
+            "example": 100,
+            "type": "integer"
+          },
+          "keyFile": {
+            "type": "string"
+          },
+          "listen": {
+            "type": "string"
+          },
+          "network": {
+            "example": "tcp",
+            "type": "string"
+          },
+          "nodeId": {
+            "example": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "port": {
+            "example": 443,
+            "type": "integer"
+          },
+          "protocolSlug": {
+            "example": "vless-reality",
+            "type": "string"
+          },
+          "realityDest": {
+            "example": "www.microsoft.com:443",
+            "type": "string"
+          },
+          "realityFingerprint": {
+            "example": "chrome",
+            "type": "string"
+          },
+          "realityServerNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "regionCode": {
+            "example": "JP",
+            "type": "string"
+          },
+          "remark": {
+            "example": "🇯🇵 JP-VLESS-REALITY",
+            "type": "string"
+          },
+          "saveBlueprintName": {
+            "type": "string"
+          },
+          "shareAddress": {
+            "type": "string"
+          },
+          "ssMethod": {
+            "example": "2022-blake3-aes-128-gcm",
+            "type": "string"
+          },
+          "tlsMode": {
+            "example": "reality",
+            "type": "string"
+          },
+          "wsPath": {
+            "example": "/ws",
+            "type": "string"
+          },
+          "xhttpPath": {
+            "example": "/xhttp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "certFile",
+          "clientEmail",
+          "clientExpiryDays",
+          "clientLimitIp",
+          "clientTotalGB",
+          "domain",
+          "exportProfileId",
+          "grpcServiceName",
+          "hysteriaDownMbps",
+          "hysteriaObfsPassword",
+          "hysteriaUpMbps",
+          "keyFile",
+          "listen",
+          "network",
+          "port",
+          "protocolSlug",
+          "realityDest",
+          "realityFingerprint",
+          "realityServerNames",
+          "regionCode",
+          "remark",
+          "saveBlueprintName",
+          "shareAddress",
+          "ssMethod",
+          "tlsMode",
+          "wsPath",
+          "xhttpPath"
+        ],
+        "type": "object"
+      },
+      "WizardDeployResult": {
+        "description": "WizardDeployResult returns the created inbound, generated credentials, links, and guidance.",
+        "properties": {
+          "blueprintId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "clientEmail": {
+            "example": "jp-user-01",
+            "type": "string"
+          },
+          "customLinks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "generatedSecrets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "inbound": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Inbound"
+              }
+            ],
+            "nullable": true
+          },
+          "nextSteps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rawLinks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "blueprintId",
+          "clientEmail",
+          "customLinks",
+          "generatedSecrets",
+          "nextSteps",
+          "rawLinks",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "WizardProtocolGuide": {
+        "description": "WizardProtocolGuide describes one guided deployment workflow for the UI and CLI.",
+        "properties": {
+          "badge": {
+            "example": "Zero Domain",
+            "type": "string"
+          },
+          "bestFor": {
+            "example": "Direct low-latency VPS (HK / JP / SG / US)",
+            "type": "string"
+          },
+          "defaultNetwork": {
+            "example": "tcp",
+            "type": "string"
+          },
+          "defaultPort": {
+            "example": 443,
+            "type": "integer"
+          },
+          "name": {
+            "example": "VLESS + REALITY",
+            "type": "string"
+          },
+          "protocol": {
+            "example": "vless",
+            "type": "string"
+          },
+          "requiresDomain": {
+            "example": false,
+            "type": "boolean"
+          },
+          "slug": {
+            "example": "vless-reality",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "example": "Modern anti-DPI protocol without needing a domain or TLS cert",
+            "type": "string"
+          },
+          "tlsModes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "badge",
+          "bestFor",
+          "defaultNetwork",
+          "defaultPort",
+          "name",
+          "protocol",
+          "requiresDomain",
+          "slug",
+          "steps",
+          "summary",
+          "tlsModes"
+        ],
+        "type": "object"
+      },
       "WebSocketEnvelope": {
         "type": "object",
         "required": [
@@ -7667,6 +9112,10 @@
     {
       "name": "Subscription Server",
       "description": "A separate HTTP/HTTPS server that serves proxy subscription links (standard, JSON, and Clash) to clients. The server listens on its own port (default 2096) and is configured in Settings → Subscription. Fresh panels generate random path prefixes for each format; all paths remain configurable. Every subscription endpoint sets response headers for client apps to read traffic/expiry info."
+    },
+    {
+      "name": "Deploy Studio",
+      "description": "Guided multi-protocol deployment wizard, region-aware preflight probe, customized protocol URI exporter, multi-client node-group subscription generator, portable config bundles, and dual-mode remote fleet dispatch."
     },
     {
       "name": "WebSocket",
@@ -22753,6 +24202,1275 @@
           },
           "500": {
             "description": "Subscription generation failed."
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/guides": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "List guided deployment protocol workflows.",
+        "operationId": "get_panel_api_deploy_guides",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WizardProtocolGuide"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "badge": "Zero Domain",
+                      "bestFor": "Direct low-latency VPS (HK / JP / SG / US)",
+                      "defaultNetwork": "tcp",
+                      "defaultPort": 443,
+                      "name": "VLESS + REALITY",
+                      "protocol": "vless",
+                      "requiresDomain": false,
+                      "slug": "vless-reality",
+                      "steps": [
+                        ""
+                      ],
+                      "summary": "Modern anti-DPI protocol without needing a domain or TLS cert",
+                      "tlsModes": [
+                        ""
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/regions": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "List curated VPS region presets and protocol recommendations.",
+        "operationId": "get_panel_api_deploy_regions",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RegionPreset"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "code": "JP",
+                      "defaultRemarkPrefix": "🇯🇵 JP",
+                      "description": "Low-latency APAC edge; ideal for VLESS REALITY and XHTTP",
+                      "flag": "🇯🇵",
+                      "lineProfile": "low-latency",
+                      "name": "Japan",
+                      "realityTargets": [
+                        ""
+                      ],
+                      "recommendedProtocols": [
+                        ""
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/probe": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Probe local host IPs, free port, optional domain DNS readiness, and REALITY targets.",
+        "operationId": "post_panel_api_deploy_probe",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/EnvironmentProbe"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "deployMode": "local",
+                    "domainCheck": null,
+                    "hasWebCert": false,
+                    "listeningPorts": [
+                      0
+                    ],
+                    "nodeMeta": null,
+                    "publicIpv4": "203.0.113.10",
+                    "publicIpv6": "",
+                    "realityScan": [
+                      {
+                        "alpn": "h2",
+                        "certChainBytes": 3427,
+                        "certChainValid": true,
+                        "certIssuer": "Google Trust Services",
+                        "certSubject": "cloudflare.com",
+                        "certValid": true,
+                        "curveID": "X25519",
+                        "feasible": true,
+                        "h2": true,
+                        "host": "www.cloudflare.com",
+                        "ip": "104.16.124.96",
+                        "latencyMs": 180,
+                        "notAfter": "2026-08-01T00:00:00Z",
+                        "port": 443,
+                        "privateTarget": false,
+                        "reason": "",
+                        "serverNames": [
+                          ""
+                        ],
+                        "target": "www.cloudflare.com:443",
+                        "tls13": true,
+                        "tlsVersion": "1.3",
+                        "x25519": true
+                      }
+                    ],
+                    "suggestedPort": 24443,
+                    "suggestedRegion": {
+                      "code": "JP",
+                      "defaultRemarkPrefix": "🇯🇵 JP",
+                      "description": "Low-latency APAC edge; ideal for VLESS REALITY and XHTTP",
+                      "flag": "🇯🇵",
+                      "lineProfile": "low-latency",
+                      "name": "Japan",
+                      "realityTargets": [
+                        ""
+                      ],
+                      "recommendedProtocols": [
+                        ""
+                      ]
+                    },
+                    "webCertFile": "",
+                    "webKeyFile": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/wizard/deploy": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Create a protocol inbound through the guided deployment wizard on a local or remote node.",
+        "operationId": "post_panel_api_deploy_wizard_deploy",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/WizardDeployResult"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "blueprintId": 0,
+                    "clientEmail": "jp-user-01",
+                    "customLinks": [
+                      ""
+                    ],
+                    "generatedSecrets": {},
+                    "inbound": null,
+                    "nextSteps": [
+                      ""
+                    ],
+                    "rawLinks": [
+                      ""
+                    ],
+                    "warnings": [
+                      ""
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/nodeMeta": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "List stored region, ISP, IP, and tag metadata for local and remote nodes.",
+        "operationId": "get_panel_api_deploy_nodeMeta",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeployNodeMeta"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "countryFlag": "🇯🇵",
+                      "defaultDomain": "jp01.example.com",
+                      "id": 1,
+                      "isp": "IIJ",
+                      "lineType": "direct",
+                      "nodeId": 0,
+                      "publicIpv4": "203.0.113.10",
+                      "publicIpv6": "",
+                      "regionCode": "JP",
+                      "regionName": "Japan",
+                      "tags": [
+                        ""
+                      ],
+                      "updatedAt": 1765350000
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Create or update region and network metadata for a node.",
+        "operationId": "post_panel_api_deploy_nodeMeta",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/DeployNodeMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "countryFlag": "🇯🇵",
+                    "defaultDomain": "jp01.example.com",
+                    "id": 1,
+                    "isp": "IIJ",
+                    "lineType": "direct",
+                    "nodeId": 0,
+                    "publicIpv4": "203.0.113.10",
+                    "publicIpv6": "",
+                    "regionCode": "JP",
+                    "regionName": "Japan",
+                    "tags": [
+                      ""
+                    ],
+                    "updatedAt": 1765350000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/exportProfiles": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "List saved protocol link export parameter presets.",
+        "operationId": "get_panel_api_deploy_exportProfiles",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeployExportProfile"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "allowInsecure": null,
+                      "extraParams": {},
+                      "id": 1,
+                      "isDefault": false,
+                      "name": "CF Preferred IP",
+                      "overrideAddress": "104.16.132.229",
+                      "overrideAlpn": "h2,http/1.1",
+                      "overrideFingerprint": "chrome",
+                      "overrideFlow": "xtls-rprx-vision",
+                      "overrideHost": "node.example.com",
+                      "overridePath": "/ws",
+                      "overridePort": 443,
+                      "overrideSni": "node.example.com",
+                      "remarkTemplate": "{{flag}} {{region}} | {{protocol}} | {{remark}}",
+                      "scope": "global",
+                      "targetId": 0,
+                      "updatedAt": 1765350000
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Create or update a protocol link export parameter preset.",
+        "operationId": "post_panel_api_deploy_exportProfiles",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/DeployExportProfile"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "allowInsecure": null,
+                    "extraParams": {},
+                    "id": 1,
+                    "isDefault": false,
+                    "name": "CF Preferred IP",
+                    "overrideAddress": "104.16.132.229",
+                    "overrideAlpn": "h2,http/1.1",
+                    "overrideFingerprint": "chrome",
+                    "overrideFlow": "xtls-rprx-vision",
+                    "overrideHost": "node.example.com",
+                    "overridePath": "/ws",
+                    "overridePort": 443,
+                    "overrideSni": "node.example.com",
+                    "remarkTemplate": "{{flag}} {{region}} | {{protocol}} | {{remark}}",
+                    "scope": "global",
+                    "targetId": 0,
+                    "updatedAt": 1765350000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/exportProfiles/del/{id}": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Delete a saved link export preset.",
+        "operationId": "post_panel_api_deploy_exportProfiles_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Export profile ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/links/export": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Export raw and customized protocol links using a saved or inline ExportProfile.",
+        "operationId": "post_panel_api_deploy_links_export",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/LinkExportResponse"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "combinedText": "",
+                    "items": [
+                      {
+                        "customLink": "vless://...",
+                        "email": "user1",
+                        "inboundId": 1,
+                        "nodeId": 0,
+                        "protocol": "vless",
+                        "rawLink": "vless://...",
+                        "regionCode": "JP",
+                        "remark": "🇯🇵 JP | VLESS | node1"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/subProfiles": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "List multi-client node-group subscription profiles.",
+        "operationId": "get_panel_api_deploy_subProfiles",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeploySubProfile"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "clientEmail": "",
+                      "customRules": [
+                        ""
+                      ],
+                      "defaultTarget": "mihomo",
+                      "enableAutoTest": true,
+                      "enableFallback": true,
+                      "enabled": true,
+                      "exportProfileId": 0,
+                      "groupByProtocol": false,
+                      "groupByRegion": true,
+                      "id": 1,
+                      "includeNodeIds": [
+                        0
+                      ],
+                      "includeProtocols": [
+                        ""
+                      ],
+                      "includeRegions": [
+                        ""
+                      ],
+                      "name": "Global Multi-Region",
+                      "routingMode": "bypass_cn",
+                      "shareToken": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "testInterval": 300,
+                      "testUrl": "https://www.gstatic.com/generate_204",
+                      "updatedAt": 1765350000
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Create or update a multi-client node-group subscription profile.",
+        "operationId": "post_panel_api_deploy_subProfiles",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/DeploySubProfile"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "clientEmail": "",
+                    "customRules": [
+                      ""
+                    ],
+                    "defaultTarget": "mihomo",
+                    "enableAutoTest": true,
+                    "enableFallback": true,
+                    "enabled": true,
+                    "exportProfileId": 0,
+                    "groupByProtocol": false,
+                    "groupByRegion": true,
+                    "id": 1,
+                    "includeNodeIds": [
+                      0
+                    ],
+                    "includeProtocols": [
+                      ""
+                    ],
+                    "includeRegions": [
+                      ""
+                    ],
+                    "name": "Global Multi-Region",
+                    "routingMode": "bypass_cn",
+                    "shareToken": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                    "testInterval": 300,
+                    "testUrl": "https://www.gstatic.com/generate_204",
+                    "updatedAt": 1765350000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/subProfiles/del/{id}": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Delete a subscription profile.",
+        "operationId": "post_panel_api_deploy_subProfiles_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Subscription profile ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/sub/render": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Compile a grouped subscription file for Clash/Mihomo, sing-box, Shadowrocket/Surge, or v2rayN.",
+        "operationId": "post_panel_api_deploy_sub_render",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/SubRenderResult"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "content": "",
+                    "contentType": "text/yaml; charset=utf-8",
+                    "filename": "3x-ui-mihomo.yaml",
+                    "groupCount": 5,
+                    "groups": [
+                      ""
+                    ],
+                    "nodeCount": 4,
+                    "target": "mihomo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/blueprints": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "List reusable protocol deployment blueprints.",
+        "operationId": "get_panel_api_deploy_blueprints",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeployBlueprint"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "configJson": "{\"port\":443}",
+                      "description": "Zero-domain REALITY Vision preset for low-latency APAC nodes",
+                      "exportProfileId": 0,
+                      "id": 1,
+                      "name": "APAC VLESS REALITY",
+                      "protocol": "vless-reality",
+                      "regionCodes": [
+                        ""
+                      ],
+                      "updatedAt": 1765350000
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Create or update a reusable deployment blueprint.",
+        "operationId": "post_panel_api_deploy_blueprints",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/DeployBlueprint"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "configJson": "{\"port\":443}",
+                    "description": "Zero-domain REALITY Vision preset for low-latency APAC nodes",
+                    "exportProfileId": 0,
+                    "id": 1,
+                    "name": "APAC VLESS REALITY",
+                    "protocol": "vless-reality",
+                    "regionCodes": [
+                      ""
+                    ],
+                    "updatedAt": 1765350000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/blueprints/del/{id}": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Delete a deployment blueprint.",
+        "operationId": "post_panel_api_deploy_blueprints_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Blueprint ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/bootstrapTokens": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "List remote agent enrollment bootstrap tokens.",
+        "operationId": "get_panel_api_deploy_bootstrapTokens",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeployBootstrapToken"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "createdAt": 1765350000,
+                      "enabled": true,
+                      "expiresAt": 1765360000,
+                      "id": 1,
+                      "maxUses": 1,
+                      "name": "jp-tokyo-batch",
+                      "regionCode": "JP",
+                      "regionName": "Japan",
+                      "tags": [
+                        ""
+                      ],
+                      "usedCount": 0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Mint a short-lived bootstrap token and copyable remote agent install command.",
+        "operationId": "post_panel_api_deploy_bootstrapTokens",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/BootstrapTokenCreateResponse"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "installCommand": "bash <(curl -fsSL ...) --mode agent ...",
+                    "plaintextToken": "xui_join_...",
+                    "token": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/bootstrapTokens/revoke/{id}": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Revoke an agent enrollment bootstrap token.",
+        "operationId": "post_panel_api_deploy_bootstrapTokens_revoke_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bootstrap token ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/fleet/dispatch": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Batch-deploy a blueprint across selected local or remote VPS region nodes.",
+        "operationId": "post_panel_api_deploy_fleet_dispatch",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/FleetDispatchResponse"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "dryRun": false,
+                    "failed": 0,
+                    "results": [
+                      {
+                        "error": "",
+                        "inboundId": 5,
+                        "links": [
+                          ""
+                        ],
+                        "nodeId": 2,
+                        "nodeName": "jp-tokyo-01",
+                        "regionCode": "JP",
+                        "status": "applied"
+                      }
+                    ],
+                    "succeeded": 2,
+                    "total": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/bundle/export": {
+      "get": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Export a portable JSON bundle of region metadata, blueprints, export presets, and subscription templates.",
+        "operationId": "get_panel_api_deploy_bundle_export",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/PortableBundle"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "blueprints": [
+                      {
+                        "configJson": "{\"port\":443}",
+                        "description": "Zero-domain REALITY Vision preset for low-latency APAC nodes",
+                        "exportProfileId": 0,
+                        "id": 1,
+                        "name": "APAC VLESS REALITY",
+                        "protocol": "vless-reality",
+                        "regionCodes": [
+                          ""
+                        ],
+                        "updatedAt": 1765350000
+                      }
+                    ],
+                    "deployMode": "local",
+                    "exportProfiles": [
+                      {
+                        "allowInsecure": null,
+                        "extraParams": {},
+                        "id": 1,
+                        "isDefault": false,
+                        "name": "CF Preferred IP",
+                        "overrideAddress": "104.16.132.229",
+                        "overrideAlpn": "h2,http/1.1",
+                        "overrideFingerprint": "chrome",
+                        "overrideFlow": "xtls-rprx-vision",
+                        "overrideHost": "node.example.com",
+                        "overridePath": "/ws",
+                        "overridePort": 443,
+                        "overrideSni": "node.example.com",
+                        "remarkTemplate": "{{flag}} {{region}} | {{protocol}} | {{remark}}",
+                        "scope": "global",
+                        "targetId": 0,
+                        "updatedAt": 1765350000
+                      }
+                    ],
+                    "exportedAt": 1765350000,
+                    "nodeMetas": [
+                      {
+                        "countryFlag": "🇯🇵",
+                        "defaultDomain": "jp01.example.com",
+                        "id": 1,
+                        "isp": "IIJ",
+                        "lineType": "direct",
+                        "nodeId": 0,
+                        "publicIpv4": "203.0.113.10",
+                        "publicIpv6": "",
+                        "regionCode": "JP",
+                        "regionName": "Japan",
+                        "tags": [
+                          ""
+                        ],
+                        "updatedAt": 1765350000
+                      }
+                    ],
+                    "subProfiles": [
+                      {
+                        "clientEmail": "",
+                        "customRules": [
+                          ""
+                        ],
+                        "defaultTarget": "mihomo",
+                        "enableAutoTest": true,
+                        "enableFallback": true,
+                        "enabled": true,
+                        "exportProfileId": 0,
+                        "groupByProtocol": false,
+                        "groupByRegion": true,
+                        "id": 1,
+                        "includeNodeIds": [
+                          0
+                        ],
+                        "includeProtocols": [
+                          ""
+                        ],
+                        "includeRegions": [
+                          ""
+                        ],
+                        "name": "Global Multi-Region",
+                        "routingMode": "bypass_cn",
+                        "shareToken": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                        "testInterval": 300,
+                        "testUrl": "https://www.gstatic.com/generate_204",
+                        "updatedAt": 1765350000
+                      }
+                    ],
+                    "version": "1"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/deploy/bundle/import": {
+      "post": {
+        "tags": [
+          "Deploy Studio"
+        ],
+        "summary": "Import a portable Deploy Studio bundle onto this panel.",
+        "operationId": "post_panel_api_deploy_bundle_import",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/BundleImportReport"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "blueprints": 3,
+                    "exportProfiles": 2,
+                    "nodeMetas": 2,
+                    "subProfiles": 1
+                  }
+                }
+              }
+            }
           }
         }
       }

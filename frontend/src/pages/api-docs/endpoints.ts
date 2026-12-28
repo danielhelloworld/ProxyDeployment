@@ -3819,6 +3819,164 @@ export const sections: readonly Section[] = [
   },
 
   {
+    id: 'deploy',
+    title: 'Deploy Studio',
+    description:
+      'Guided multi-protocol deployment wizard, region-aware preflight probe, customized protocol URI exporter, multi-client node-group subscription generator, portable config bundles, and dual-mode remote fleet dispatch.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/guides',
+        summary: 'List guided deployment protocol workflows.',
+        responseSchema: 'WizardProtocolGuide',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/regions',
+        summary: 'List curated VPS region presets and protocol recommendations.',
+        responseSchema: 'RegionPreset',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/probe',
+        summary:
+          'Probe local host IPs, free port, optional domain DNS readiness, and REALITY targets.',
+        responseSchema: 'EnvironmentProbe',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/wizard/deploy',
+        summary:
+          'Create a protocol inbound through the guided deployment wizard on a local or remote node.',
+        responseSchema: 'WizardDeployResult',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/nodeMeta',
+        summary: 'List stored region, ISP, IP, and tag metadata for local and remote nodes.',
+        responseSchema: 'DeployNodeMeta',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/nodeMeta',
+        summary: 'Create or update region and network metadata for a node.',
+        responseSchema: 'DeployNodeMeta',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/exportProfiles',
+        summary: 'List saved protocol link export parameter presets.',
+        responseSchema: 'DeployExportProfile',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/exportProfiles',
+        summary: 'Create or update a protocol link export parameter preset.',
+        responseSchema: 'DeployExportProfile',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/exportProfiles/del/:id',
+        summary: 'Delete a saved link export preset.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Export profile ID.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/links/export',
+        summary: 'Export raw and customized protocol links using a saved or inline ExportProfile.',
+        responseSchema: 'LinkExportResponse',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/subProfiles',
+        summary: 'List multi-client node-group subscription profiles.',
+        responseSchema: 'DeploySubProfile',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/subProfiles',
+        summary: 'Create or update a multi-client node-group subscription profile.',
+        responseSchema: 'DeploySubProfile',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/subProfiles/del/:id',
+        summary: 'Delete a subscription profile.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Subscription profile ID.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/sub/render',
+        summary:
+          'Compile a grouped subscription file for Clash/Mihomo, sing-box, Shadowrocket/Surge, or v2rayN.',
+        responseSchema: 'SubRenderResult',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/blueprints',
+        summary: 'List reusable protocol deployment blueprints.',
+        responseSchema: 'DeployBlueprint',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/blueprints',
+        summary: 'Create or update a reusable deployment blueprint.',
+        responseSchema: 'DeployBlueprint',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/blueprints/del/:id',
+        summary: 'Delete a deployment blueprint.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Blueprint ID.' }],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/bootstrapTokens',
+        summary: 'List remote agent enrollment bootstrap tokens.',
+        responseSchema: 'DeployBootstrapToken',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/bootstrapTokens',
+        summary: 'Mint a short-lived bootstrap token and copyable remote agent install command.',
+        responseSchema: 'BootstrapTokenCreateResponse',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/bootstrapTokens/revoke/:id',
+        summary: 'Revoke an agent enrollment bootstrap token.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Bootstrap token ID.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/fleet/dispatch',
+        summary: 'Batch-deploy a blueprint across selected local or remote VPS region nodes.',
+        responseSchema: 'FleetDispatchResponse',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/deploy/bundle/export',
+        summary:
+          'Export a portable JSON bundle of region metadata, blueprints, export presets, and subscription templates.',
+        responseSchema: 'PortableBundle',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/deploy/bundle/import',
+        summary: 'Import a portable Deploy Studio bundle onto this panel.',
+        responseSchema: 'BundleImportReport',
+      },
+    ],
+  },
+
+  {
     id: 'websocket',
     title: 'WebSocket',
     description:

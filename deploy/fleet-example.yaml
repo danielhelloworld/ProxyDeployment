@@ -1,0 +1,50 @@
+# Example declarative multi-region fleet manifest for `deployctl apply -f deploy/fleet-example.yaml`
+nodeMetas:
+  - nodeId: 0
+    regionCode: JP
+    regionName: Japan
+    countryFlag: "🇯🇵"
+    isp: IIJ
+    lineType: low-latency
+    tags: ["apac", "direct"]
+
+exportProfiles:
+  - name: Direct Default
+    scope: global
+    overrideFingerprint: chrome
+    remarkTemplate: "{{flag}} {{region}} | {{protocol}} | {{remark}}"
+    isDefault: true
+  - name: Relay Override Example
+    scope: global
+    overrideAddress: relay.example.com
+    overridePort: 24443
+    remarkTemplate: "{{flag}} {{region}}-Relay | {{protocol}}"
+
+subProfiles:
+  - name: Global Multi-Region Pack
+    enabled: true
+    defaultTarget: mihomo
+    groupByRegion: true
+    groupByProtocol: false
+    enableAutoTest: true
+    enableFallback: true
+    routingMode: bypass_cn
+
+blueprints:
+  - name: Zero-Domain REALITY Vision
+    description: Fast anti-DPI VLESS REALITY blueprint requiring no domain
+    regionCodes: ["HK", "JP", "SG", "US"]
+    protocol: vless-reality
+    config:
+      protocolSlug: vless-reality
+      network: tcp
+      realityFingerprint: chrome
+  - name: High-Loss Hysteria2 QUIC
+    description: Self-signed QUIC acceleration blueprint for long-haul US/EU VPS
+    regionCodes: ["US", "DE", "GB", "NL"]
+    protocol: hysteria2
+    config:
+      protocolSlug: hysteria2
+      tlsMode: self_signed
+      hysteriaUpMbps: 100
+      hysteriaDownMbps: 300

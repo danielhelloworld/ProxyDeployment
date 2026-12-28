@@ -104,6 +104,11 @@ func allModels() []any {
 		&model.InboundMoveParticipant{},
 		&model.InboundMoveParticipantAction{},
 		&model.InboundMovePeer{},
+		&model.DeployNodeMeta{},
+		&model.DeployExportProfile{},
+		&model.DeploySubProfile{},
+		&model.DeployBlueprint{},
+		&model.DeployBootstrapToken{},
 	}
 }
 

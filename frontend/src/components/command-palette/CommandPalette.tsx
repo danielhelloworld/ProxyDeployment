@@ -63,6 +63,18 @@ interface PaletteItem {
 // does rather than by its title.
 export const PALETTE_KEYWORDS: Record<string, string[]> = {
   '/': ['overview', 'dashboard', 'cpu', 'ram', 'memory', 'traffic', 'speed'],
+  '/deploy': [
+    'deploy',
+    'wizard',
+    'quick',
+    'blueprint',
+    'subscription',
+    'singbox',
+    'mihomo',
+    'region',
+    'portable',
+    'fleet',
+  ],
   '/inbounds': [
     'inbounds',
     'ports',

@@ -30,6 +30,33 @@ export type Protocol = z.infer<typeof ProtocolSchema>;
 export const RowSchema = z.lazy(() => InboundSummaryRowSchema);
 export type Row = z.infer<typeof RowSchema>;
 
+export const AgentEnrollRequestSchema = z.object({
+  address: z.string(),
+  apiToken: z.string(),
+  basePath: z.string(),
+  isp: z.string(),
+  lineType: z.string(),
+  name: z.string(),
+  port: z.number().int().min(1).max(65535),
+  publicIpv4: z.string(),
+  publicIpv6: z.string(),
+  regionCode: z.string(),
+  regionName: z.string(),
+  scheme: z.string(),
+  tags: z.array(z.string()),
+  token: z.string(),
+});
+export type AgentEnrollRequest = z.infer<typeof AgentEnrollRequestSchema>;
+
+export const AgentEnrollResponseSchema = z.object({
+  masterMtlsCaCert: z.string(),
+  message: z.string(),
+  nodeId: z.number().int(),
+  nodeName: z.string(),
+  regionCode: z.string(),
+});
+export type AgentEnrollResponse = z.infer<typeof AgentEnrollResponseSchema>;
+
 export const AllSettingSchema = z.object({
   datepicker: z.string(),
   discordAdminIds: z.string(),
@@ -527,6 +554,24 @@ export const BlockerSchema = z.object({
 });
 export type Blocker = z.infer<typeof BlockerSchema>;
 
+export const BootstrapTokenCreateRequestSchema = z.object({
+  masterUrl: z.string(),
+  maxUses: z.number().int(),
+  name: z.string(),
+  regionCode: z.string(),
+  regionName: z.string(),
+  tags: z.array(z.string()),
+  ttlMinutes: z.number().int(),
+});
+export type BootstrapTokenCreateRequest = z.infer<typeof BootstrapTokenCreateRequestSchema>;
+
+export const BootstrapTokenCreateResponseSchema = z.object({
+  installCommand: z.string(),
+  plaintextToken: z.string(),
+  token: z.lazy(() => DeployBootstrapTokenSchema).nullable().optional(),
+});
+export type BootstrapTokenCreateResponse = z.infer<typeof BootstrapTokenCreateResponseSchema>;
+
 export const BulkAdjustReportSchema = z.object({
   email: z.string(),
   reason: z.string(),
@@ -622,6 +667,20 @@ export const BulkSetEnableResultSchema = z.object({
   skipped: z.array(z.lazy(() => BulkSetEnableReportSchema)).optional(),
 });
 export type BulkSetEnableResult = z.infer<typeof BulkSetEnableResultSchema>;
+
+export const BundleImportReportSchema = z.object({
+  blueprints: z.number().int(),
+  exportProfiles: z.number().int(),
+  nodeMetas: z.number().int(),
+  subProfiles: z.number().int(),
+});
+export type BundleImportReport = z.infer<typeof BundleImportReportSchema>;
+
+export const BundleImportRequestSchema = z.object({
+  bundle: z.lazy(() => PortableBundleSchema),
+  overwrite: z.boolean(),
+});
+export type BundleImportRequest = z.infer<typeof BundleImportRequestSchema>;
 
 export const ClientSchema = z.object({
   adTag: z.string().optional(),
@@ -873,6 +932,92 @@ export const ClientsSummarySchema = z.object({
 });
 export type ClientsSummary = z.infer<typeof ClientsSummarySchema>;
 
+export const DeployBlueprintSchema = z.object({
+  configJson: z.string(),
+  description: z.string(),
+  exportProfileId: z.number().int(),
+  id: z.number().int(),
+  name: z.string(),
+  protocol: z.string(),
+  regionCodes: z.array(z.string()),
+  updatedAt: z.number().int(),
+});
+export type DeployBlueprint = z.infer<typeof DeployBlueprintSchema>;
+
+export const DeployBootstrapTokenSchema = z.object({
+  createdAt: z.number().int(),
+  enabled: z.boolean(),
+  expiresAt: z.number().int(),
+  id: z.number().int(),
+  maxUses: z.number().int(),
+  name: z.string(),
+  regionCode: z.string(),
+  regionName: z.string(),
+  tags: z.array(z.string()),
+  usedCount: z.number().int(),
+});
+export type DeployBootstrapToken = z.infer<typeof DeployBootstrapTokenSchema>;
+
+export const DeployExportProfileSchema = z.object({
+  allowInsecure: z.boolean().nullable().optional(),
+  extraParams: z.record(z.string(), z.string()),
+  id: z.number().int(),
+  isDefault: z.boolean(),
+  name: z.string(),
+  overrideAddress: z.string(),
+  overrideAlpn: z.string(),
+  overrideFingerprint: z.string(),
+  overrideFlow: z.string(),
+  overrideHost: z.string(),
+  overridePath: z.string(),
+  overridePort: z.number().int(),
+  overrideSni: z.string(),
+  remarkTemplate: z.string(),
+  scope: z.string(),
+  targetId: z.number().int(),
+  updatedAt: z.number().int(),
+});
+export type DeployExportProfile = z.infer<typeof DeployExportProfileSchema>;
+
+export const DeployNodeMetaSchema = z.object({
+  countryFlag: z.string(),
+  defaultDomain: z.string(),
+  id: z.number().int(),
+  isp: z.string(),
+  lineType: z.string(),
+  nodeId: z.number().int(),
+  publicIpv4: z.string(),
+  publicIpv6: z.string(),
+  regionCode: z.string(),
+  regionName: z.string(),
+  tags: z.array(z.string()),
+  updatedAt: z.number().int(),
+});
+export type DeployNodeMeta = z.infer<typeof DeployNodeMetaSchema>;
+
+export const DeploySubProfileSchema = z.object({
+  clientEmail: z.string(),
+  customRules: z.array(z.string()),
+  defaultTarget: z.string(),
+  enableAutoTest: z.boolean(),
+  enableFallback: z.boolean(),
+  enabled: z.boolean(),
+  exportProfileId: z.number().int(),
+  groupByProtocol: z.boolean(),
+  groupByRegion: z.boolean(),
+  id: z.number().int(),
+  includeNodeIds: z.array(z.number().int()),
+  includeProtocols: z.array(z.string()),
+  includeRegions: z.array(z.string()),
+  name: z.string(),
+  routingMode: z.string(),
+  shareToken: z.string(),
+  testInterval: z.number().int(),
+  testUrl: z.string(),
+  updatedAt: z.number().int(),
+});
+export type DeploySubProfile = z.infer<typeof DeploySubProfileSchema>;
+
 export const DetachCandidateSchema = z.object({
   comment: z.string(),
   email: z.string(),
@@ -912,6 +1057,31 @@ export const DetachSelectionResultSchema = z.object({
 });
 export type DetachSelectionResult = z.infer<typeof DetachSelectionResultSchema>;
 
+export const DomainCheckResultSchema = z.object({
+  domain: z.string(),
+  matchesServerIp: z.boolean(),
+  message: z.string(),
+  readyForHttp01: z.boolean(),
+  resolvedIps: z.array(z.string()),
+});
+export type DomainCheckResult = z.infer<typeof DomainCheckResultSchema>;
+
+export const EnvironmentProbeSchema = z.object({
+  deployMode: z.string(),
+  domainCheck: z.lazy(() => DomainCheckResultSchema).nullable().optional(),
+  hasWebCert: z.boolean(),
+  listeningPorts: z.array(z.number().int()),
+  nodeMeta: z.lazy(() => DeployNodeMetaSchema).nullable().optional(),
+  publicIpv4: z.string(),
+  publicIpv6: z.string(),
+  realityScan: z.array(z.lazy(() => RealityScanResultSchema)).optional(),
+  suggestedPort: z.number().int(),
+  suggestedRegion: z.lazy(() => RegionPresetSchema),
+  webCertFile: z.string(),
+  webKeyFile: z.string(),
+});
+export type EnvironmentProbe = z.infer<typeof EnvironmentProbeSchema>;
+
 export const ExternalLinkInputSchema = z.object({
   enable: z.boolean().nullable().optional(),
   expiryTime: z.number().int().optional(),
@@ -927,6 +1097,36 @@ export const FallbackParentInfoSchema = z.object({
   path: z.string().optional(),
 });
 export type FallbackParentInfo = z.infer<typeof FallbackParentInfoSchema>;
+
+export const FleetDispatchNodeResultSchema = z.object({
+  error: z.string(),
+  inboundId: z.number().int(),
+  links: z.array(z.string()),
+  nodeId: z.number().int(),
+  nodeName: z.string(),
+  regionCode: z.string(),
+  status: z.string(),
+});
+export type FleetDispatchNodeResult = z.infer<typeof FleetDispatchNodeResultSchema>;
+
+export const FleetDispatchRequestSchema = z.object({
+  blueprintId: z.number().int(),
+  dryRun: z.boolean(),
+  includeLocal: z.boolean(),
+  nodeIds: z.array(z.number().int()),
+  regionCodes: z.array(z.string()),
+  wizardOverride: z.lazy(() => WizardDeployRequestSchema).nullable().optional(),
+});
+export type FleetDispatchRequest = z.infer<typeof FleetDispatchRequestSchema>;
+
+export const FleetDispatchResponseSchema = z.object({
+  dryRun: z.boolean(),
+  failed: z.number().int(),
+  results: z.array(z.lazy(() => FleetDispatchNodeResultSchema)),
+  succeeded: z.number().int(),
+  total: z.number().int(),
+});
+export type FleetDispatchResponse = z.infer<typeof FleetDispatchResponseSchema>;
 
 export const GeoCategorySchema = z.object({
   attributes: z.array(z.string()),
@@ -1285,6 +1485,34 @@ export const InboundTrafficSummarySchema = z.object({
 });
 export type InboundTrafficSummary = z.infer<typeof InboundTrafficSummarySchema>;
 
+export const LinkExportItemSchema = z.object({
+  customLink: z.string(),
+  email: z.string(),
+  inboundId: z.number().int(),
+  nodeId: z.number().int(),
+  protocol: z.string(),
+  rawLink: z.string(),
+  regionCode: z.string(),
+  remark: z.string(),
+});
+export type LinkExportItem = z.infer<typeof LinkExportItemSchema>;
+
+export const LinkExportRequestSchema = z.object({
+  clientEmail: z.string(),
+  exportProfileId: z.number().int(),
+  host: z.string(),
+  inboundId: z.number().int(),
+  inlineProfile: z.lazy(() => DeployExportProfileSchema).nullable().optional(),
+  nodeId: z.number().int().nullable().optional(),
+});
+export type LinkExportRequest = z.infer<typeof LinkExportRequestSchema>;
+
+export const LinkExportResponseSchema = z.object({
+  combinedText: z.string(),
+  items: z.array(z.lazy(() => LinkExportItemSchema)),
+});
+export type LinkExportResponse = z.infer<typeof LinkExportResponseSchema>;
+
 export const LogEntrySchema = z.object({
   DateTime: z.string(),
   Email: z.string(),
@@ -1606,6 +1834,26 @@ export const PeerActivitySchema = z.object({
 });
 export type PeerActivity = z.infer<typeof PeerActivitySchema>;
 
+export const PortableBundleSchema = z.object({
+  blueprints: z.array(z.lazy(() => DeployBlueprintSchema)),
+  deployMode: z.string(),
+  exportProfiles: z.array(z.lazy(() => DeployExportProfileSchema)),
+  exportedAt: z.number().int(),
+  nodeMetas: z.array(z.lazy(() => DeployNodeMetaSchema)),
+  subProfiles: z.array(z.lazy(() => DeploySubProfileSchema)),
+  version: z.string(),
+});
+export type PortableBundle = z.infer<typeof PortableBundleSchema>;
+
+export const ProbeRequestSchema = z.object({
+  domain: z.string(),
+  preferredPort: z.number().int(),
+  regionCode: z.string(),
+  scanReality: z.boolean(),
+  targets: z.array(z.string()),
+});
+export type ProbeRequest = z.infer<typeof ProbeRequestSchema>;
+
 export const ProbeResultUISchema = z.object({
   cpuPct: z.number(),
   error: z.string(),
@@ -1681,6 +1929,18 @@ export const RealityWatchStatusSchema = z.object({
   target: z.string(),
 });
 export type RealityWatchStatus = z.infer<typeof RealityWatchStatusSchema>;
+
+export const RegionPresetSchema = z.object({
+  code: z.string(),
+  defaultRemarkPrefix: z.string(),
+  description: z.string(),
+  flag: z.string(),
+  lineProfile: z.string(),
+  name: z.string(),
+  realityTargets: z.array(z.string()),
+  recommendedProtocols: z.array(z.string()),
+});
+export type RegionPreset = z.infer<typeof RegionPresetSchema>;
 
 export const RemoteInboundOptionSchema = z.object({
   id: z.number().int(),
@@ -1825,6 +2085,26 @@ export const SubBalancerWithProblemsSchema = z.object({
 });
 export type SubBalancerWithProblems = z.infer<typeof SubBalancerWithProblemsSchema>;
 
+export const SubRenderRequestSchema = z.object({
+  exportProfileId: z.number().int(),
+  host: z.string(),
+  inlineProfile: z.lazy(() => DeploySubProfileSchema).nullable().optional(),
+  profileId: z.number().int(),
+  target: z.string(),
+});
+export type SubRenderRequest = z.infer<typeof SubRenderRequestSchema>;
+
+export const SubRenderResultSchema = z.object({
+  content: z.string(),
+  contentType: z.string(),
+  filename: z.string(),
+  groupCount: z.number().int(),
+  groups: z.array(z.string()),
+  nodeCount: z.number().int(),
+  target: z.string(),
+});
+export type SubRenderResult = z.infer<typeof SubRenderResultSchema>;
+
 export const TgBotCapabilitiesSchema = z.object({
   groupPrivacy: z.boolean(),
   inlineEnabled: z.boolean(),
@@ -1881,4 +2161,63 @@ export const WireguardDeviceSchema = z.object({
   publicKey: z.string(),
 });
 export type WireguardDevice = z.infer<typeof WireguardDeviceSchema>;
+
+export const WizardDeployRequestSchema = z.object({
+  certFile: z.string(),
+  clientEmail: z.string(),
+  clientExpiryDays: z.number().int(),
+  clientLimitIp: z.number().int(),
+  clientTotalGB: z.number().int(),
+  domain: z.string(),
+  exportProfileId: z.number().int(),
+  grpcServiceName: z.string(),
+  hysteriaDownMbps: z.number().int(),
+  hysteriaObfsPassword: z.string(),
+  hysteriaUpMbps: z.number().int(),
+  keyFile: z.string(),
+  listen: z.string(),
+  network: z.string(),
+  nodeId: z.number().int().nullable().optional(),
+  port: z.number().int(),
+  protocolSlug: z.string(),
+  realityDest: z.string(),
+  realityFingerprint: z.string(),
+  realityServerNames: z.array(z.string()),
+  regionCode: z.string(),
+  remark: z.string(),
+  saveBlueprintName: z.string(),
+  shareAddress: z.string(),
+  ssMethod: z.string(),
+  tlsMode: z.string(),
+  wsPath: z.string(),
+  xhttpPath: z.string(),
+});
+export type WizardDeployRequest = z.infer<typeof WizardDeployRequestSchema>;
+
+export const WizardDeployResultSchema = z.object({
+  blueprintId: z.number().int(),
+  clientEmail: z.string(),
+  customLinks: z.array(z.string()),
+  generatedSecrets: z.record(z.string(), z.string()),
+  inbound: z.lazy(() => InboundSchema).nullable().optional(),
+  nextSteps: z.array(z.string()),
+  rawLinks: z.array(z.string()),
+  warnings: z.array(z.string()),
+});
+export type WizardDeployResult = z.infer<typeof WizardDeployResultSchema>;
+
+export const WizardProtocolGuideSchema = z.object({
+  badge: z.string(),
+  bestFor: z.string(),
+  defaultNetwork: z.string(),
+  defaultPort: z.number().int(),
+  name: z.string(),
+  protocol: z.string(),
+  requiresDomain: z.boolean(),
+  slug: z.string(),
+  steps: z.array(z.string()),
+  summary: z.string(),
+  tlsModes: z.array(z.string()),
+});
+export type WizardProtocolGuide = z.infer<typeof WizardProtocolGuideSchema>;
 

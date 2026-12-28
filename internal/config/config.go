@@ -41,6 +41,42 @@ const (
 	Error   LogLevel = "error"
 )
 
+// DeployMode controls whether the panel runs locally, as a central master, or as a headless remote agent.
+type DeployMode string
+
+const (
+	DeployModeLocal  DeployMode = "local"
+	DeployModeMaster DeployMode = "master"
+	DeployModeAgent  DeployMode = "agent"
+)
+
+func GetDeployMode() DeployMode {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("XUI_DEPLOY_MODE"))) {
+	case string(DeployModeMaster):
+		return DeployModeMaster
+	case string(DeployModeAgent):
+		return DeployModeAgent
+	default:
+		return DeployModeLocal
+	}
+}
+
+func IsAgentMode() bool {
+	return GetDeployMode() == DeployModeAgent
+}
+
+func IsMasterMode() bool {
+	return GetDeployMode() == DeployModeMaster
+}
+
+func GetDeployRegion() string {
+	return strings.ToUpper(strings.TrimSpace(os.Getenv("XUI_DEPLOY_REGION")))
+}
+
+func GetDeployTags() string {
+	return strings.TrimSpace(os.Getenv("XUI_DEPLOY_TAGS"))
+}
+
 // GetBaseVersion returns the raw embedded release version of the 3x-ui panel
 // (e.g. "3.4.0"). This is the panel's own version, not the Xray version. For the
 // version a panel advertises/displays (which adds a "dev+<sha>" label on dev

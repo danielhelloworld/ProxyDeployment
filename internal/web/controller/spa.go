@@ -5,6 +5,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/mhsanaei/3x-ui/v3/internal/config"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
@@ -32,6 +33,13 @@ func NewXUIController(g *gin.RouterGroup) *XUIController {
 // endpoints on different paths and stay untouched by the shell handler.
 func (a *XUIController) initRouter(g *gin.RouterGroup) {
 	g = g.Group("/panel")
+	g.Use(func(c *gin.Context) {
+		if config.IsAgentMode() {
+			c.AbortWithStatus(http.StatusNotFound)
+			return
+		}
+		c.Next()
+	})
 	g.Use(a.checkLogin)
 	g.Use(middleware.CSRFMiddleware(getRemoteIp))
 
@@ -44,6 +52,7 @@ func (a *XUIController) initRouter(g *gin.RouterGroup) {
 	g.GET("/xray", a.panelSPA)
 	g.GET("/outbound", a.panelSPA)
 	g.GET("/routing", a.panelSPA)
+	g.GET("/deploy", a.panelSPA)
 	g.GET("/api-docs", a.panelSPA)
 
 	// SPA pages built by Vite don't have a server-rendered <meta name="csrf-token">,
@@ -56,6 +65,10 @@ func (a *XUIController) initRouter(g *gin.RouterGroup) {
 // API endpoint returns the same index.html — React Router reads the URL and
 // mounts the matching page on the client.
 func (a *XUIController) panelSPA(c *gin.Context) {
+	if config.IsAgentMode() {
+		c.AbortWithStatus(http.StatusNotFound)
+		return
+	}
 	serveDistPage(c, "index.html")
 }
 
@@ -64,6 +77,9 @@ func (a *XUIController) panelSPA(c *gin.Context) {
 // instead of a /panel/*path wildcard so explicit JSON/API routes keep their
 // normal routing semantics.
 func (a *XUIController) HandleNoRoutePanelSPA(c *gin.Context) bool {
+	if config.IsAgentMode() {
+		return false
+	}
 	if !isPanelSPAFallbackRequest(c) {
 		return false
 	}

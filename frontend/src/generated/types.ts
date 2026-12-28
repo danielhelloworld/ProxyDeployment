@@ -10,6 +10,31 @@ export type ProcessState = string;
 export type Protocol = string;
 export type Row = InboundSummaryRow;
 
+export interface AgentEnrollRequest {
+  address: string;
+  apiToken: string;
+  basePath: string;
+  isp: string;
+  lineType: string;
+  name: string;
+  port: number;
+  publicIpv4: string;
+  publicIpv6: string;
+  regionCode: string;
+  regionName: string;
+  scheme: string;
+  tags: string[];
+  token: string;
+}
+
+export interface AgentEnrollResponse {
+  masterMtlsCaCert: string;
+  message: string;
+  nodeId: number;
+  nodeName: string;
+  regionCode: string;
+}
+
 export interface AllSetting {
   datepicker: string;
   discordAdminIds: string;
@@ -497,6 +522,22 @@ export interface Blocker {
   detail?: string;
 }
 
+export interface BootstrapTokenCreateRequest {
+  masterUrl: string;
+  maxUses: number;
+  name: string;
+  regionCode: string;
+  regionName: string;
+  tags: string[];
+  ttlMinutes: number;
+}
+
+export interface BootstrapTokenCreateResponse {
+  installCommand: string;
+  plaintextToken: string;
+  token?: DeployBootstrapToken | null;
+}
+
 export interface BulkAdjustReport {
   email: string;
   reason: string;
@@ -580,6 +621,18 @@ export interface BulkSetEnableResult {
   nodePending?: boolean;
   nodeResults?: ClientNodeApplyOutcome[];
   skipped?: BulkSetEnableReport[];
+}
+
+export interface BundleImportReport {
+  blueprints: number;
+  exportProfiles: number;
+  nodeMetas: number;
+  subProfiles: number;
+}
+
+export interface BundleImportRequest {
+  bundle: PortableBundle;
+  overwrite: boolean;
 }
 
 export interface Client {
@@ -814,6 +867,87 @@ export interface ClientsSummary {
   total: number;
 }
 
+export interface DeployBlueprint {
+  configJson: string;
+  description: string;
+  exportProfileId: number;
+  id: number;
+  name: string;
+  protocol: string;
+  regionCodes: string[];
+  updatedAt: number;
+}
+
+export interface DeployBootstrapToken {
+  createdAt: number;
+  enabled: boolean;
+  expiresAt: number;
+  id: number;
+  maxUses: number;
+  name: string;
+  regionCode: string;
+  regionName: string;
+  tags: string[];
+  usedCount: number;
+}
+
+export interface DeployExportProfile {
+  allowInsecure?: boolean | null;
+  extraParams: Record<string, string>;
+  id: number;
+  isDefault: boolean;
+  name: string;
+  overrideAddress: string;
+  overrideAlpn: string;
+  overrideFingerprint: string;
+  overrideFlow: string;
+  overrideHost: string;
+  overridePath: string;
+  overridePort: number;
+  overrideSni: string;
+  remarkTemplate: string;
+  scope: string;
+  targetId: number;
+  updatedAt: number;
+}
+
+export interface DeployNodeMeta {
+  countryFlag: string;
+  defaultDomain: string;
+  id: number;
+  isp: string;
+  lineType: string;
+  nodeId: number;
+  publicIpv4: string;
+  publicIpv6: string;
+  regionCode: string;
+  regionName: string;
+  tags: string[];
+  updatedAt: number;
+}
+
+export interface DeploySubProfile {
+  clientEmail: string;
+  customRules: string[];
+  defaultTarget: string;
+  enableAutoTest: boolean;
+  enableFallback: boolean;
+  enabled: boolean;
+  exportProfileId: number;
+  groupByProtocol: boolean;
+  groupByRegion: boolean;
+  id: number;
+  includeNodeIds: number[];
+  includeProtocols: string[];
+  includeRegions: string[];
+  name: string;
+  routingMode: string;
+  shareToken: string;
+  testInterval: number;
+  testUrl: string;
+  updatedAt: number;
+}
+
 export interface DetachCandidate {
   comment: string;
   email: string;
@@ -848,6 +982,29 @@ export interface DetachSelectionResult {
   skipped: number;
 }
 
+export interface DomainCheckResult {
+  domain: string;
+  matchesServerIp: boolean;
+  message: string;
+  readyForHttp01: boolean;
+  resolvedIps: string[];
+}
+
+export interface EnvironmentProbe {
+  deployMode: string;
+  domainCheck?: DomainCheckResult | null;
+  hasWebCert: boolean;
+  listeningPorts: number[];
+  nodeMeta?: DeployNodeMeta | null;
+  publicIpv4: string;
+  publicIpv6: string;
+  realityScan?: RealityScanResult[];
+  suggestedPort: number;
+  suggestedRegion: RegionPreset;
+  webCertFile: string;
+  webKeyFile: string;
+}
+
 export interface ExternalLinkInput {
   enable?: boolean | null;
   expiryTime?: number;
@@ -860,6 +1017,33 @@ export interface ExternalLinkInput {
 export interface FallbackParentInfo {
   masterId: number;
   path?: string;
+}
+
+export interface FleetDispatchNodeResult {
+  error: string;
+  inboundId: number;
+  links: string[];
+  nodeId: number;
+  nodeName: string;
+  regionCode: string;
+  status: string;
+}
+
+export interface FleetDispatchRequest {
+  blueprintId: number;
+  dryRun: boolean;
+  includeLocal: boolean;
+  nodeIds: number[];
+  regionCodes: string[];
+  wizardOverride?: WizardDeployRequest | null;
+}
+
+export interface FleetDispatchResponse {
+  dryRun: boolean;
+  failed: number;
+  results: FleetDispatchNodeResult[];
+  succeeded: number;
+  total: number;
 }
 
 export interface GeoCategory {
@@ -1192,6 +1376,31 @@ export interface InboundTrafficSummary {
   up: number;
 }
 
+export interface LinkExportItem {
+  customLink: string;
+  email: string;
+  inboundId: number;
+  nodeId: number;
+  protocol: string;
+  rawLink: string;
+  regionCode: string;
+  remark: string;
+}
+
+export interface LinkExportRequest {
+  clientEmail: string;
+  exportProfileId: number;
+  host: string;
+  inboundId: number;
+  inlineProfile?: DeployExportProfile | null;
+  nodeId?: number | null;
+}
+
+export interface LinkExportResponse {
+  combinedText: string;
+  items: LinkExportItem[];
+}
+
 export interface LogEntry {
   DateTime: string;
   Email: string;
@@ -1488,6 +1697,24 @@ export interface PeerActivity {
   up: number;
 }
 
+export interface PortableBundle {
+  blueprints: DeployBlueprint[];
+  deployMode: string;
+  exportProfiles: DeployExportProfile[];
+  exportedAt: number;
+  nodeMetas: DeployNodeMeta[];
+  subProfiles: DeploySubProfile[];
+  version: string;
+}
+
+export interface ProbeRequest {
+  domain: string;
+  preferredPort: number;
+  regionCode: string;
+  scanReality: boolean;
+  targets: string[];
+}
+
 export interface ProbeResultUI {
   cpuPct: number;
   error: string;
@@ -1556,6 +1783,17 @@ export interface RealityWatchStatus {
   serverNames: string[];
   spares: string[];
   target: string;
+}
+
+export interface RegionPreset {
+  code: string;
+  defaultRemarkPrefix: string;
+  description: string;
+  flag: string;
+  lineProfile: string;
+  name: string;
+  realityTargets: string[];
+  recommendedProtocols: string[];
 }
 
 export interface RemoteInboundOption {
@@ -1692,6 +1930,24 @@ export interface SubBalancerWithProblems {
   updatedAt: number;
 }
 
+export interface SubRenderRequest {
+  exportProfileId: number;
+  host: string;
+  inlineProfile?: DeploySubProfile | null;
+  profileId: number;
+  target: string;
+}
+
+export interface SubRenderResult {
+  content: string;
+  contentType: string;
+  filename: string;
+  groupCount: number;
+  groups: string[];
+  nodeCount: number;
+  target: string;
+}
+
 export interface TgBotCapabilities {
   groupPrivacy: boolean;
   inlineEnabled: boolean;
@@ -1741,5 +1997,61 @@ export interface WireguardDevice {
   preSharedKey?: string;
   privateKey: string;
   publicKey: string;
+}
+
+export interface WizardDeployRequest {
+  certFile: string;
+  clientEmail: string;
+  clientExpiryDays: number;
+  clientLimitIp: number;
+  clientTotalGB: number;
+  domain: string;
+  exportProfileId: number;
+  grpcServiceName: string;
+  hysteriaDownMbps: number;
+  hysteriaObfsPassword: string;
+  hysteriaUpMbps: number;
+  keyFile: string;
+  listen: string;
+  network: string;
+  nodeId?: number | null;
+  port: number;
+  protocolSlug: string;
+  realityDest: string;
+  realityFingerprint: string;
+  realityServerNames: string[];
+  regionCode: string;
+  remark: string;
+  saveBlueprintName: string;
+  shareAddress: string;
+  ssMethod: string;
+  tlsMode: string;
+  wsPath: string;
+  xhttpPath: string;
+}
+
+export interface WizardDeployResult {
+  blueprintId: number;
+  clientEmail: string;
+  customLinks: string[];
+  generatedSecrets: Record<string, string>;
+  inbound?: Inbound | null;
+  nextSteps: string[];
+  rawLinks: string[];
+  warnings: string[];
+}
+
+export interface WizardProtocolGuide {
+  badge: string;
+  bestFor: string;
+  defaultNetwork: string;
+  defaultPort: number;
+  name: string;
+  protocol: string;
+  requiresDomain: boolean;
+  slug: string;
+  steps: string[];
+  summary: string;
+  tlsModes: string[];
 }
 

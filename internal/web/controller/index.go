@@ -5,6 +5,7 @@ import (
 	"text/template"
 	"time"
 
+	"github.com/mhsanaei/3x-ui/v3/internal/config"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
@@ -47,10 +48,18 @@ func (a *IndexController) initRouter(g *gin.RouterGroup) {
 	g.GET("/sponsors", a.sponsors)
 	g.GET("/sponsors/logo/:name", a.sponsorLogo)
 
+	hideInAgent := func(c *gin.Context) {
+		if config.IsAgentMode() {
+			c.AbortWithStatus(http.StatusNotFound)
+			return
+		}
+		c.Next()
+	}
+
 	// The route carries three short fields; anything longer is refused unread.
-	g.POST("/login", middleware.MaxBodyBytes(16<<10), middleware.CSRFMiddleware(getRemoteIp), a.login)
-	g.POST("/logout", middleware.CSRFMiddleware(getRemoteIp), a.logout)
-	g.POST("/getTwoFactorEnable", middleware.CSRFMiddleware(getRemoteIp), a.getTwoFactorEnable)
+	g.POST("/login", hideInAgent, middleware.MaxBodyBytes(16<<10), middleware.CSRFMiddleware(getRemoteIp), a.login)
+	g.POST("/logout", hideInAgent, middleware.CSRFMiddleware(getRemoteIp), a.logout)
+	g.POST("/getTwoFactorEnable", hideInAgent, middleware.CSRFMiddleware(getRemoteIp), a.getTwoFactorEnable)
 }
 
 // sponsors is public so the login page can render its slot; failures stay silent.
@@ -77,6 +86,10 @@ func (a *IndexController) sponsorLogo(c *gin.Context) {
 
 // index handles the root route, redirecting logged-in users to the panel or showing the login page.
 func (a *IndexController) index(c *gin.Context) {
+	if config.IsAgentMode() {
+		c.AbortWithStatus(http.StatusNotFound)
+		return
+	}
 	if session.IsLogin(c) {
 		c.Header("Cache-Control", "no-store")
 		c.Redirect(http.StatusTemporaryRedirect, c.GetString("base_path")+"panel/")
@@ -87,6 +100,10 @@ func (a *IndexController) index(c *gin.Context) {
 
 // login handles user authentication and session creation.
 func (a *IndexController) login(c *gin.Context) {
+	if config.IsAgentMode() {
+		c.AbortWithStatus(http.StatusNotFound)
+		return
+	}
 	var form LoginForm
 
 	if err := c.ShouldBind(&form); err != nil {
